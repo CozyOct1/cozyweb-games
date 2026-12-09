@@ -1,0 +1,1 @@
+import{n as e,t}from"./loading-scene-BXO2-E7D.js";e();export{t as LoadingScene};

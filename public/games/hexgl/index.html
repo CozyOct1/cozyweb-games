@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HexGL · 反重力竞速 | CozyWeb</title>
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <main>
+    <section id="step-1" class="panel">
+      <h1>HexGL</h1>
+      <p class="subtitle">反重力竞速</p>
+      <p id="save-status" class="status" role="status">正在读取账号存档…</p>
+      <div id="save-actions" class="actions" hidden>
+        <a href="/">返回大厅</a>
+        <button id="retry" type="button">重试</button>
+      </div>
+      <div id="menu" class="menu" hidden>
+        <button id="start" class="primary" type="button">开始比赛</button>
+        <button id="replay" type="button" hidden>观看最佳回放</button>
+        <button id="s-controlType" type="button"></button>
+        <button id="s-quality" type="button"></button>
+        <button id="s-hud" type="button"></button>
+        <p id="personal-best" class="record" hidden></p>
+      </div>
+      <footer><a href="/">返回大厅</a><a href="notices.html">制作与授权</a></footer>
+    </section>
+    <section id="step-2" class="panel" hidden>
+      <h2 id="controls-title">操作说明</h2>
+      <ul id="controls"></ul>
+      <div class="actions">
+        <button id="controls-back" type="button">返回菜单</button>
+        <button id="continue" class="primary" type="button">就绪</button>
+      </div>
+    </section>
+    <section id="step-3" class="panel" hidden>
+      <h2>载入城市赛道</h2>
+      <progress id="progressbar" max="100" value="0" aria-label="载入进度"></progress>
+      <p id="load-status" class="status" role="status"></p>
+      <button id="load-back" type="button" hidden>返回菜单</button>
+    </section>
+    <section id="step-4" aria-label="城市赛道" hidden>
+      <div id="overlay"></div>
+      <div id="main"></div>
+      <a class="race-exit" href="./" aria-label="退出比赛并返回菜单">退出</a>
+    </section>
+    <section id="step-5" class="panel" hidden>
+      <h2 id="result-title">赛果</h2>
+      <output id="time"></output>
+      <ol id="lap-times" aria-label="各圈用时"></ol>
+      <p id="result-status" class="status" role="status"></p>
+      <div class="actions">
+        <a class="primary" href="./">返回菜单</a>
+        <a href="/">返回大厅</a>
+      </div>
+    </section>
+  </main>
+  <script src="/game-saves.js"></script>
+  <script src="libs/Three.dev.js"></script>
+  <script src="libs/ShaderExtras.js"></script>
+  <script src="libs/postprocessing/EffectComposer.js"></script>
+  <script src="libs/postprocessing/RenderPass.js"></script>
+  <script src="libs/postprocessing/BloomPass.js"></script>
+  <script src="libs/postprocessing/ShaderPass.js"></script>
+  <script src="libs/postprocessing/MaskPass.js"></script>
+  <script src="bkcore.coffee/controllers/TouchController.js"></script>
+  <script src="bkcore.coffee/controllers/GamepadController.js"></script>
+  <script src="bkcore.coffee/Timer.js"></script>
+  <script src="bkcore.coffee/ImageData.js"></script>
+  <script src="bkcore.coffee/Utils.js"></script>
+  <script src="bkcore/threejs/RenderManager.js"></script>
+  <script src="bkcore/threejs/Shaders.js"></script>
+  <script src="bkcore/threejs/Particles.js"></script>
+  <script src="bkcore/threejs/Loader.js"></script>
+  <script src="bkcore/Audio.js"></script>
+  <script src="bkcore/hexgl/HUD.js"></script>
+  <script src="bkcore/hexgl/RaceData.js"></script>
+  <script src="bkcore/hexgl/ShipControls.js"></script>
+  <script src="bkcore/hexgl/ShipEffects.js"></script>
+  <script src="bkcore/hexgl/CameraChase.js"></script>
+  <script src="bkcore/hexgl/Gameplay.js"></script>
+  <script src="cozy-assets.js"></script>
+  <script src="bkcore/hexgl/tracks/Cityscape.js"></script>
+  <script src="bkcore/hexgl/HexGL.js"></script>
+  <script src="launch.js"></script>
+</body>
+</html>

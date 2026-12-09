@@ -1,0 +1,45 @@
+.cozy-save-controls {
+  position: fixed;
+  z-index: 2147483647;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 20px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 4px;
+  background: #17211e;
+  border: 1px solid #526158;
+  border-radius: 10px;
+  color: #f5f1e8;
+  font: 12px/1.3 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  text-align: left;
+}
+.cozy-save-controls > a, .cozy-save-controls > button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  color: #f5f1e8;
+  background: #2d3b35;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+.cozy-save-controls > [hidden] { display: none; }
+.cozy-save-controls :is(a, button):focus-visible { outline: 2px solid #efc787; outline-offset: 2px; }
+.cozy-save-controls > a > svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cozy-save-error { border-color: #efc787; }

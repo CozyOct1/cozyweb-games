@@ -1,0 +1,1061 @@
+--- a/angular.json
++++ b/angular.json
+@@ -27,11 +27,13 @@
+             "polyfills": [],
+             "tsConfig": "tsconfig.app.json",
+             "assets": [
+-              "src/favicon.ico",
+-              "src/assets"
++              { "glob": "**/*.json", "input": "src/assets/i18n", "output": "assets/i18n" },
++              { "glob": "*.json", "input": "src/assets/data", "output": "assets/data" },
++              { "glob": "{riichi,riichi-black,uni,uni-black}.svg", "input": "src/assets/svg", "output": "assets/svg" },
++              { "glob": "bamboo.jpg", "input": "src/assets/img", "output": "assets/img" },
++              { "glob": "favicon-32x32.png", "input": "src/assets/app", "output": "assets/app" }
+             ],
+             "styles": [
+-              "src/fonts/kulim-park/css/kulim-park.css",
+               "src/styles.scss"
+             ],
+             "scripts": [],
+@@ -152,11 +154,13 @@
+             "polyfills": [],
+             "tsConfig": "tsconfig.app.json",
+             "assets": [
+-              "src/favicon.ico",
+-              "src/assets"
++              { "glob": "**/*.json", "input": "src/assets/i18n", "output": "assets/i18n" },
++              { "glob": "*.json", "input": "src/assets/data", "output": "assets/data" },
++              { "glob": "{riichi,riichi-black,uni,uni-black}.svg", "input": "src/assets/svg", "output": "assets/svg" },
++              { "glob": "bamboo.jpg", "input": "src/assets/img", "output": "assets/img" },
++              { "glob": "favicon-32x32.png", "input": "src/assets/app", "output": "assets/app" }
+             ],
+             "styles": [
+-              "src/fonts/kulim-park/css/kulim-park.css",
+               "src/styles.scss"
+             ],
+             "webWorkerTsConfig": "tsconfig.worker.json"
+--- a/src/app/app.component.ts
++++ b/src/app/app.component.ts
+@@ -179,6 +179,7 @@
+ 		const pause = (): void => {
+ 			if (this.app.game.isRunning()) {
+ 				this.app.game.pause();
++				void this.app.storage.flush().catch(() => {});
+ 			}
+ 		};
+ 		const onVisibilityChange = (): void => {
+--- a/src/app/components/game/game-component.component.scss
++++ b/src/app/components/game/game-component.component.scss
+@@ -195,7 +195,7 @@
+ 			flex-direction: column;
+ 			min-width: unset;
+ 			max-width: 52px;
+-			height: calc(100svh - var(--safe-area-top) - var(--safe-area-bottom));
++			height: calc(100% - var(--safe-area-top) - var(--safe-area-bottom));
+ 			position: absolute;
+ 			left: var(--safe-area-left);
+ 			border-bottom: unset;
+@@ -206,7 +206,7 @@
+ 			flex-direction: column;
+ 			min-width: 56px;
+ 			max-width: 56px;
+-			height: calc(100svh - var(--safe-area-top) - var(--safe-area-bottom));
++			height: calc(100% - var(--safe-area-top) - var(--safe-area-bottom));
+ 			position: absolute;
+ 			right: var(--safe-area-right);
+ 			align-items: flex-end;
+--- a/src/app/components/help/help.component.html
++++ b/src/app/components/help/help.component.html
+@@ -34,30 +34,7 @@
+ 	<fieldset class="license">
+ 		<legend>{{ 'LICENSE' | translate }}</legend>
+ 		<div class="license-list">
+-			<div>
+-				<div class="name">{{ 'GAME' | translate }}</div>
+-				<div class="info"><a (click)="clickExternalHref($event)" rel="noopener" target="_blank" href="https://github.com/ffalt/mah/blob/main/README.md">MIT</a></div>
+-			</div>
+-			<div>
+-				<div class="name">{{ 'DESIGNS' | translate }}</div>
+-				<div class="info"><a (click)="clickExternalHref($event)" rel="noopener" target="_blank" href="https://github.com/ffalt/mah/tree/main/src/assets/svg/README.md">Free | Public Domain | CCA4.0 | GNU</a></div>
+-			</div>
+-			<div>
+-				<div class="name">{{ 'SOUNDS' | translate }}</div>
+-				<div class="info"><a (click)="clickExternalHref($event)" rel="noopener" target="_blank" href="https://github.com/ffalt/mah/blob/main/src/assets/sounds/README.md">MIT</a></div>
+-			</div>
+-			<div>
+-				<div class="name">{{ 'FONTS' | translate }}</div>
+-				<div class="info"><a (click)="clickExternalHref($event)" rel="noopener" target="_blank" href="https://github.com/ffalt/mah/blob/main/src/fonts/README.md">SIL</a></div>
+-			</div>
+-			<div>
+-				<div class="name">{{ 'BACKGROUNDS' | translate }}</div>
+-				<div class="info"><a (click)="clickExternalHref($event)" rel="noopener" target="_blank" href="https://github.com/ffalt/mah/blob/main/src/assets/img/README.md">Public Domain</a></div>
+-			</div>
+-			<div>
+-				<div class="name">{{ 'PATTERN_SETTINGS' | translate }}</div>
+-				<div class="info"><a (click)="clickExternalHref($event)" rel="noopener" target="_blank" href="https://github.com/ffalt/mah/blob/main/src/assets/patterns/README.md">MIT</a></div>
+-			</div>
++			<a href="CREDITS.html" target="_blank" rel="noopener">查看游戏源码、牌面与素材授权</a>
+ 		</div>
+ 	</fieldset>
+ 	<fieldset class="stats">
+--- a/src/app/components/help/help.component.ts
++++ b/src/app/components/help/help.component.ts
+@@ -56,7 +56,7 @@
+ 		{ icon: IconShuffleComponent, key: 'M', name: 'SHUFFLE' },
+ 		{ icon: IconUndoComponent, key: 'U', name: 'UNDO' },
+ 		{ icon: IconRestartComponent, key: 'N', name: 'RESTART' },
+-		{ icon: IconPauseComponent, key: 'P', altKey: 'Space', name: 'PAUSE' },
++		{ icon: IconPauseComponent, key: 'P', altKey: '空格', name: 'PAUSE' },
+ 		{ icon: IconTilesinfoComponent, key: 'I', name: 'TILES_INFO' },
+ 		{ icon: IconSettingsComponent, key: 'S', name: 'SETTINGS' },
+ 		{ icon: IconZenComponent, key: 'Z', name: 'ZEN_MODE' },
+--- a/src/app/components/image-set-loader/svg.ts
++++ b/src/app/components/image-set-loader/svg.ts
+@@ -1,7 +1,10 @@
+-// source: https://uxwing.com/error-icon/
+-// license: All icons on this site can be used in personal, commercial, and client projects without any attribution or credit. https://uxwing.com/license/
+-// eslint-disable-next-line max-len
+-export const svg_error_icon = '<svg id="mah-error-icon" width="60" height="60" shape-rendering="geometricPrecision" text-rendering="geometricPrecision"image-rendering="optimizeQuality" fill-rule="evenodd" clip-rule="evenodd" viewBox="10 0 560 431.15"><g fill-rule="nonzero"><path fill="#D92D27" d="M492.56 431.15H19.42v-.05c-14.72.03-24.33-16.08-16.78-29.12L234.51 9.64c7.35-12.57 25.75-13.05 33.42-.23l240.41 390.96c9.12 12.64.2 30.78-15.78 30.78z"/><path fill="#fff" d="M41.15 399.63h431.88L252.71 47.08c-.63-.99-1.38-.98-1.97 0L40.02 397.9c-.63 1.12-.31 1.74 1.13 1.73z"/><path d="M243.18 246.58h25.46v20.32h-25.46v-20.32zm-78.9 102.8h-17.43v7.87h21.35v12.7h-38.78v-54.47h38.35l-2.18 12.69h-18.74v8.58h17.43v12.63zm58.16 20.57h-19.16l-7.15-16.21h-5v16.21h-16.18v-54.47h27.45c12.49 0 18.74 6.36 18.74 19.08 0 8.72-2.7 14.47-8.11 17.26l9.41 18.13zm-31.31-41.78v12.15h5.26c2.09 0 3.62-.23 4.57-.66.95-.43 1.44-1.44 1.44-3v-4.82c0-1.57-.49-2.58-1.44-3.01-.95-.43-2.49-.66-4.57-.66h-5.26zm84.25 41.78h-19.17l-7.15-16.21h-4.99v16.21h-16.18v-54.47h27.45c12.49 0 18.74 6.36 18.74 19.08 0 8.72-2.7 14.47-8.11 17.26l9.41 18.13zm-31.31-41.78v12.15h5.25c2.1 0 3.63-.23 4.58-.66.95-.43 1.44-1.44 1.44-3v-4.82c0-1.57-.49-2.58-1.44-3.01-.95-.43-2.5-.66-4.58-.66h-5.25zm34.14 14.59c0-9.94 1.86-17.18 5.58-21.74 3.71-4.57 10.43-6.85 20.13-6.85s16.41 2.28 20.13 6.85c3.72 4.56 5.58 11.8 5.58 21.74 0 4.94-.4 9.09-1.18 12.46-.78 3.37-2.14 6.3-4.05 8.8-1.92 2.5-4.57 4.33-7.93 5.49-3.37 1.16-7.551.74-12.55 1.74-4.99 0-9.18-.58-12.55-1.74-3.37-1.16-6.01-2.99-7.93-5.49s-3.27-5.43-4.05-8.8c-.79-3.37-1.18-7.52-1.18-12.46zm18.74-9.07v22.66h7.23c2.38 0 4.11-.27 5.19-.831.07-.55 1.61-1.81 1.61-3.79v-22.66h-7.33c-2.32 0-4.02.28-5.09.83-1.07.55-1.61 1.81-1.61 3.79zm85.62 36.26H363.4l-7.15-16.21h-4.99v16.21h-16.18v-54.47h27.44c12.5 0 18.756.36 18.75 19.08 0 8.72-2.71 14.47-8.11 17.26l9.41 18.13zm-31.31-41.78v12.15h5.25c2.1 0 3.63-.23 4.58-.66.95-.43 1.43-1.44 1.43-3v-4.82c0-1.57-.48-2.58-1.43-3.01-.95-.43-2.5-.66-4.58-.66h-5.25zm-82.62-93h-25.46c-1.82-22.29-4.73-26.26-5.95-40.78-1.25-14.61-2.12-35.58 18.73-35.58 21.86 0 20.1 23.36 18.45 38.47-1.37 12.45-4.05 17.16-5.77 37.89z"/></g></svg>';
++export const svg_error_icon = [
++	'<svg id="mah-error-icon" width="60" height="60" viewBox="0 0 60 60">',
++	'<circle cx="30" cy="30" r="26" fill="#b32929"/>',
++	'<path d="M30 15v19" stroke="white" stroke-width="5" stroke-linecap="round"/>',
++	'<circle cx="30" cy="43" r="3" fill="white"/>',
++	'</svg>'
++].join('');
+ 
+ export function svgSpinnerIcon(dark: boolean): string {
+ 	const color = dark ? '#fff' : '#444';
+--- a/src/app/model/consts.ts
++++ b/src/app/model/consts.ts
+@@ -69,50 +69,29 @@
+ 
+ export const PATTERN_BACKGROUND = 'pattern-monster';
+ 
+-export type LICENCE = 'cca' | 'gpl' | 'free' | 'per' | 'pub' | 'mit';
++export type LICENCE = 'ccsa' | 'cca' | 'gpl' | 'free' | 'per' | 'pub' | 'mit';
+ 
+ export const Backgrounds: Array<{ img: string; name: string; type?: 'jpg' | 'png' | 'svg' | 'MAH'; repeat?: boolean; license?: LICENCE }> = [
+ 	{ img: '', name: 'BACK_NONE' },
+-	{ img: 'bamboo', name: 'BACK_BAMBOO', license: 'cca' },
+-	{ img: 'blueclouds', name: 'BACK_BLUE_CLOUDS', license: 'cca' },
+-	{ img: 'grayclouds', name: 'BACK_GRAY_CLOUDS', license: 'cca' },
+-	{ img: 'grass-1', name: 'BACK_GRASS', license: 'free' },
+-	{ img: 'stones-1', name: 'BACK_STONES', license: 'free' },
+-	{ img: 'wood', name: 'BACK_WOOD', license: 'free' },
+-	{ img: 'wood-grain-1', name: 'BACK_WOOD_GRAIN', license: 'free' },
+-	{ img: 'space', name: 'BACK_SPACE', license: 'free' },
+-	{ img: PATTERN_BACKGROUND, name: 'BACK_PATTERNS', type: 'MAH', repeat: true, license: 'mit' }
++	{ img: 'bamboo', name: 'BACK_BAMBOO', license: 'ccsa' }
+ ];
+ 
+ export const Licenses: Record<string, string> = {
+-	cca: 'Creative Commons Attribution 4.0 International License',
+-	gpl: 'GNU General Public License 3',
+-	free: 'License free',
+-	per: 'Personal projects',
+-	pub: 'Public domain',
+-	mit: 'MIT License'
++	cca: '知识共享署名 4.0（CC BY 4.0）',
++	ccsa: '知识共享署名—相同方式共享 4.0（CC BY-SA 4.0）',
++	pub: '公有领域',
++	mit: 'MIT 许可证'
+ };
+ 
+ export const ImageSets: Array<{ id: string; type: 'SVG' | 'PNG'; name: string; license: LICENCE }> = [
+-	{ id: 'riichi', type: 'SVG', name: 'Riichi 2', license: 'cca' },
+-	{ id: 'picasso', type: 'PNG', name: 'Picasso', license: 'gpl' },
+-	{ id: 'modern', type: 'PNG', name: 'Modern', license: 'gpl' },
+-	{ id: 'animals', type: 'SVG', name: 'Animals', license: 'per' },
+-	{ id: 'birds', type: 'SVG', name: 'Birds', license: 'cca' },
+-	{ id: 'open-fruits', type: 'PNG', name: 'Fruits', license: 'free' },
+-	{ id: 'space', type: 'SVG', name: 'Space', license: 'cca' },
+-	{ id: 'riichi-old', type: 'SVG', name: 'Riichi', license: 'cca' },
+-	{ id: 'uni', type: 'SVG', name: 'Uni', license: 'pub' },
+-	{ id: 'cheshire137', type: 'SVG', name: 'Taksuyu', license: 'free' },
+-	{ id: 'unib', type: 'SVG', name: 'Black & White', license: 'pub' },
+-	{ id: 'recri2', type: 'SVG', name: 'Recri 2', license: 'free' },
+-	{ id: 'classic', type: 'PNG', name: 'Classic', license: 'gpl' }
++	{ id: 'riichi', type: 'SVG', name: '日式麻将牌', license: 'cca' },
++	{ id: 'uni', type: 'SVG', name: '彩色麻将牌', license: 'pub' }
+ ];
+ 
+ export const ImageSetDefault = 'riichi';
+ export const ThemeDefault = 'ltgreen';
+ export const LangAuto = 'auto';
+-export const LangDefault = 'auto';
++export const LangDefault = 'zh';
+ 
+ export const TILES: Array<[string, string, string, string]> = [
+ 	['t_do1', 't_do1', 't_do1', 't_do1'],
+--- a/src/app/model/game.ts
++++ b/src/app/model/game.ts
+@@ -42,7 +42,6 @@
+ 	readonly mode = signal<GAME_MODE_ID>(GAME_MODE_ID_DEFAULT);
+ 	readonly challenge = signal<Challenge | undefined>(undefined);
+ 	readonly ruleMode = computed<GAME_MODE_ID>(() => this.challenge() ? GAME_MODE_CHALLENGE : this.mode());
+-	private saveTimer?: ReturnType<typeof setTimeout>;
+ 	private matchesTimer?: ReturnType<typeof setTimeout>;
+ 
+ 	constructor(private readonly storage: StorageProvider) {
+@@ -50,7 +49,6 @@
+ 	}
+ 
+ 	destroy(): void {
+-		this.clearSaveTimer();
+ 		this.clearMatchesTimer();
+ 		this.clock.reset();
+ 		this.music.pause();
+@@ -61,7 +59,7 @@
+ 		this.load();
+ 		this.board.update();
+ 		if (this.state() === STATES.run) {
+-			this.pause();
++			this.state.set(STATES.pause);
+ 		}
+ 		if (!this.isPaused()) {
+ 			this.message.set(undefined);
+@@ -160,14 +158,12 @@
+ 		}
+ 		this.clock.pause();
+ 		this.setState(STATES.pause, 'MSG_CONTINUE_PAUSE');
+-		this.clearSaveTimer();
+ 		this.save();
+ 		this.music.pause();
+ 	}
+ 
+ 	reset(): void {
+ 		this.abandonChallenge();
+-		this.clearSaveTimer();
+ 		this.clearMatchesTimer();
+ 		this.clock.reset();
+ 		this.setState(STATES.idle);
+@@ -191,6 +187,7 @@
+ 		if (this.challenge()) {
+ 			this.clock.run();
+ 		}
++		this.save();
+ 	}
+ 
+ 	hint(): boolean {
+@@ -198,7 +195,11 @@
+ 			return false;
+ 		}
+ 		this.board.hint();
+-		this.challenge()?.hintUsed();
++		const challenge = this.challenge();
++		if (challenge) {
++			challenge.hintUsed();
++			this.save();
++		}
+ 		this.sound.play(SOUNDS.HINT);
+ 		return true;
+ 	}
+@@ -220,7 +221,7 @@
+ 		}
+ 		this.challenge()?.undo();
+ 		this.sound.play(SOUNDS.UNDO);
+-		this.delayedSave();
++		this.save();
+ 		return true;
+ 	}
+ 
+@@ -313,7 +314,7 @@
+ 			if (this.board.free().length > 0) {
+ 				this.message.set(undefined);
+ 				this.resume();
+-				this.delayedSave();
++				this.save();
+ 				return;
+ 			}
+ 		}
+@@ -355,7 +356,7 @@
+ 			this.gameOverLosing();
+ 		} else {
+ 			this.sound.play(SOUNDS.MATCH);
+-			this.delayedSave();
++			this.save();
+ 			return true;
+ 		}
+ 		return false;
+@@ -370,17 +371,8 @@
+ 			this.gameOverEasyMode();
+ 			return true;
+ 		}
+-		this.delayedSave();
++		this.save();
+ 		return true;
+-	}
+-
+-	private clearSaveTimer(): void {
+-		if (this.saveTimer === undefined) {
+-			return;
+-		}
+-
+-		clearTimeout(this.saveTimer);
+-		this.saveTimer = undefined;
+ 	}
+ 
+ 	private startMatchesHighlight(stone: Stone): void {
+@@ -558,19 +550,11 @@
+ 		this.onWin?.();
+ 	}
+ 
+-	private delayedSave(): void {
+-		this.clearSaveTimer();
+-		this.saveTimer = setTimeout(() => {
+-			this.saveTimer = undefined;
+-			this.save();
+-		}, 300);
+-	}
+-
+ 	private gameOverEasyMode() {
+ 		this.clock.pause();
+ 		this.message.set({ messageID: 'MSG_FAIL', askShuffle: true });
+ 		this.state.set(STATES.pause);
+-		this.delayedSave();
++		this.save();
+ 		this.music.pause();
+ 	}
+ 
+@@ -587,7 +571,6 @@
+ 	private gameOver(message?: string, playTime?: number): void {
+ 		this.setState(STATES.idle, message, playTime);
+ 		this.clock.reset();
+-		this.clearSaveTimer();
+ 		this.save();
+ 	}
+ 
+--- a/src/app/model/languages.ts
++++ b/src/app/model/languages.ts
+@@ -1,4 +1,4 @@
+-export const DEFAULT_LANGUAGE = 'en';
++export const DEFAULT_LANGUAGE = 'zh';
+ 
+ export const LANGUAGE_ALIASES: Record<string, string> = {
+ 	nb: 'no',
+@@ -51,5 +51,5 @@
+ 	uk: 'Українська',
+ 	ur: 'اردو',
+ 	vi: 'Tiếng Việt',
+-	zh: '中文'
++	zh: '简体中文'
+ };
+--- a/src/app/model/settings.ts
++++ b/src/app/model/settings.ts
+@@ -1,5 +1,5 @@
+ import { signal } from '@angular/core';
+-import { type GAME_MODE_ID, GAME_MODE_ID_DEFAULT, GameModes, ImageSetDefault, LangDefault, ThemeDefault, Themes } from './consts';
++import { Backgrounds, type GAME_MODE_ID, GAME_MODE_ID_DEFAULT, GameModes, ImageSets, ImageSetDefault, LangDefault, ThemeDefault, Themes } from './consts';
+ import { type BUILD_MODE_ID, BuilderModes, MODE_SOLVABLE } from './builder';
+ import type { SettingsStore, StorageProvider } from './types';
+ import { log } from './log';
+@@ -42,8 +42,8 @@
+ 			if (store) {
+ 				this.loadValidated(store);
+ 				this.lang.set(store.lang ?? LangDefault);
+-				this.tileset.set(store.tileset ?? ImageSetDefault);
+-				this.background.set(store.background ?? this.background());
++				this.tileset.set(ImageSets.some(entry => entry.id === store.tileset) ? store.tileset : ImageSetDefault);
++				this.background.set(Backgrounds.some(entry => entry.img === store.background) ? store.background : '');
+ 				this.pattern.set(store.pattern);
+ 				this.contrast.set(store.contrast ?? false);
+ 				this.dark.set(store.dark ?? false);
+@@ -58,7 +58,6 @@
+ 				this.loadBoardView(store);
+ 				this.sounds.set(store.sounds ?? this.sounds());
+ 				this.music.set(store.music ?? this.music());
+-				this.kyodaiUrl.set(store.kyodaiUrl);
+ 				this.tutorialCompleted.set(store.tutorialCompleted ?? true);
+ 			}
+ 			return true;
+--- a/src/app/service/app.service.ts
++++ b/src/app/service/app.service.ts
+@@ -9,7 +9,7 @@
+ 
+ @Service()
+ export class AppService implements OnDestroy {
+-	name: string = 'Mah Jong';
++	name: string = 'Mah 麻将消除';
+ 	cache: Record<string, unknown> = {};
+ 	game: Game;
+ 	settings: Settings;
+@@ -71,7 +71,7 @@
+ 	private applyLang(lang: string): void {
+ 		this.lang.set(lang);
+ 		const element = document.documentElement;
+-		element.lang = lang;
++		element.lang = lang === 'zh' ? 'zh-CN' : lang;
+ 		element.dir = isRTLLanguage(lang) ? 'rtl' : 'ltr';
+ 	}
+ 
+--- a/src/app/service/localstorage.service.ts
++++ b/src/app/service/localstorage.service.ts
+@@ -1,258 +1,140 @@
+-import { Service, signal } from '@angular/core';
++import { inject, InjectionToken, Service, signal } from '@angular/core';
+ import type { DailyMetaStore, DailyMonthStore, GameStateStore, LayoutScoreStore, LoadLayout, SettingsStore, StorageProvider } from '../model/types';
+ import { log } from '../model/log';
++
++export interface CozyMahSave {
++	get(key: string): string | null;
++	set(key: string, value: string): void;
++	remove(key: string): void;
++	flush(): Promise<void>;
++}
++
++export const COZY_MAH_SAVE = new InjectionToken<CozyMahSave>('CozyWeb Mah cloud save');
+ 
+ @Service()
+ export class LocalstorageService implements StorageProvider {
+ 	readonly persistent = signal(true);
+-	private readonly prefix = 'mah.';
+-
+-	constructor() {
+-		this.updateData();
+-	}
++	private readonly cloud = inject(COZY_MAH_SAVE);
+ 
+ 	getScore(id: string): LayoutScoreStore | undefined {
+-		return this.get<LayoutScoreStore>(`score.${id}`);
++		return this.readGroup<LayoutScoreStore>('scores').get(id);
+ 	}
+ 
+ 	getScores(): Map<string, LayoutScoreStore> {
+-		const scores = new Map<string, LayoutScoreStore>();
+-		const storage = this.storage();
+-		if (!storage) {
+-			return scores;
+-		}
+-		// collect the ids first: reading via get() can remove corrupted entries, which would shift the key indices
+-		const scorePrefix = `${this.prefix}score.`;
+-		const ids: Array<string> = [];
+-		try {
+-			for (let index = 0; index < storage.length; index++) {
+-				const key = storage.key(index);
+-				if (key?.startsWith(scorePrefix)) {
+-					ids.push(key.slice(scorePrefix.length));
+-				}
+-			}
+-		} catch (error) {
+-			log.warn('localStorage.key failed:', error);
+-		}
+-		for (const id of ids) {
+-			const score = this.getScore(id);
+-			if (score) {
+-				scores.set(id, score);
+-			}
+-		}
+-		return scores;
++		return this.readGroup<LayoutScoreStore>('scores');
+ 	}
+ 
+ 	getSettings(): SettingsStore | undefined {
+-		return this.get<SettingsStore>('settings');
++		return this.read<SettingsStore>('settings');
+ 	}
+ 
+ 	getState(): GameStateStore | undefined {
+-		return this.get<GameStateStore>('state');
++		return this.read<GameStateStore>('state');
+ 	}
+ 
+ 	getCustomLayouts(): Array<LoadLayout> | undefined {
+-		return this.get<Array<LoadLayout>>('boards');
++		return this.read<Array<LoadLayout>>('boards');
+ 	}
+ 
+ 	setLastMirrorX(value: string): void {
+-		this.set('mirrorx', value);
++		this.write('mirrorx', value);
+ 	}
+ 
+ 	setLastMirrorY(value: string): void {
+-		this.set('mirrory', value);
++		this.write('mirrory', value);
+ 	}
+ 
+ 	getLastMirrorX(): string | undefined {
+-		return this.get<string | undefined>('mirrorx');
++		return this.read<string>('mirrorx');
+ 	}
+ 
+ 	getLastMirrorY(): string | undefined {
+-		return this.get<string | undefined>('mirrory');
++		return this.read<string>('mirrory');
+ 	}
+ 
+ 	getLastPlayed(): string | undefined {
+-		const storage = this.storage();
+-		if (!storage) {
+-			return undefined;
+-		}
++		return this.read<string>('last');
++	}
++
++	storeLastPlayed(id: string): void {
++		this.write('last', id || undefined);
++	}
++
++	storeScore(id: string, store?: LayoutScoreStore): void {
++		this.writeGroup('scores', id, store);
++	}
++
++	clearScore(id: string): void {
++		this.storeScore(id);
++	}
++
++	storeSettings(store?: SettingsStore): void {
++		this.write('settings', store);
++	}
++
++	storeState(store?: GameStateStore): void {
++		this.write('state', store);
++	}
++
++	storeCustomLayouts(layouts?: Array<LoadLayout>): void {
++		this.write('boards', layouts);
++	}
++
++	getDailyMonth(monthKey: string): DailyMonthStore | undefined {
++		return this.readGroup<DailyMonthStore>('daily.months').get(monthKey);
++	}
++
++	storeDailyMonth(monthKey: string, store?: DailyMonthStore): void {
++		this.writeGroup('daily.months', monthKey, store);
++	}
++
++	getDailyMonthKeys(): Array<string> {
++		return Array.from(this.readGroup<DailyMonthStore>('daily.months').keys());
++	}
++
++	getDailyMeta(): DailyMetaStore | undefined {
++		return this.read<DailyMetaStore>('daily.meta');
++	}
++
++	storeDailyMeta(store?: DailyMetaStore): void {
++		this.write('daily.meta', store);
++	}
++
++	flush(): Promise<void> {
++		return this.cloud.flush();
++	}
++
++	private read<T>(key: string): T | undefined {
++		const raw = this.cloud.get(key);
++		if (raw === null) return undefined;
++
+ 		try {
+-			return storage.getItem(`${this.prefix}last`) ?? undefined;
++			return JSON.parse(raw) as T;
+ 		} catch (error) {
+-			log.warn('localStorage.getItem failed:', error);
++			log.warn('Cloud save value could not be decoded:', key, error);
+ 			return undefined;
+ 		}
+ 	}
+ 
+-	storeLastPlayed(id: string): void {
+-		const storage = this.storage();
+-		if (!storage) {
+-			return;
+-		}
+-		const key = `${this.prefix}last`;
+-		try {
+-			if (id) {
+-				storage.setItem(key, id);
+-			} else {
+-				storage.removeItem(key);
+-			}
+-		} catch (error) {
+-			log.warn('localStorage.setItem/removeItem failed:', error);
++	private write<T>(key: string, value?: T): void {
++		if (value === undefined) {
++			this.cloud.remove(key);
++		} else {
++			this.cloud.set(key, JSON.stringify(value));
+ 		}
+ 	}
+ 
+-	storeScore(id: string, store?: LayoutScoreStore): void {
+-		this.set<LayoutScoreStore>(`score.${id}`, store);
++	private readGroup<T>(key: string): Map<string, T> {
++		const group = this.read<Record<string, T>>(key);
++		return group && typeof group === 'object' && !Array.isArray(group)
++			? new Map(Object.entries(group))
++			: new Map();
+ 	}
+ 
+-	clearScore(id: string): void {
+-		this.set<LayoutScoreStore>(`score.${id}`);
+-	}
+-
+-	storeSettings(store?: SettingsStore): void {
+-		this.set<SettingsStore>('settings', store);
+-	}
+-
+-	storeState(store?: GameStateStore): void {
+-		this.set<GameStateStore>('state', store);
+-	}
+-
+-	storeCustomLayouts(layouts?: Array<LoadLayout>): void {
+-		this.set<Array<LoadLayout>>('boards', layouts);
+-	}
+-
+-	getDailyMonth(monthKey: string): DailyMonthStore | undefined {
+-		return this.get<DailyMonthStore>(`daily.${monthKey}`);
+-	}
+-
+-	storeDailyMonth(monthKey: string, store?: DailyMonthStore): void {
+-		this.set<DailyMonthStore>(`daily.${monthKey}`, store);
+-	}
+-
+-	getDailyMonthKeys(): Array<string> {
+-		const keys: Array<string> = [];
+-		const storage = this.storage();
+-		if (!storage) {
+-			return keys;
+-		}
+-		const dailyPrefix = `${this.prefix}daily.`;
+-		try {
+-			for (let index = 0; index < storage.length; index++) {
+-				const key = storage.key(index);
+-				if (!(key?.startsWith(dailyPrefix))) {
+-					continue;
+-				}
+-				const monthKey = key.slice(dailyPrefix.length);
+-				// skip the aggregate, it is not a month record
+-				if (monthKey !== 'meta') {
+-					keys.push(monthKey);
+-				}
+-			}
+-		} catch (error) {
+-			log.warn('localStorage.key failed:', error);
+-		}
+-		return keys;
+-	}
+-
+-	getDailyMeta(): DailyMetaStore | undefined {
+-		return this.get<DailyMetaStore>('daily.meta');
+-	}
+-
+-	storeDailyMeta(store?: DailyMetaStore): void {
+-		this.set<DailyMetaStore>('daily.meta', store);
+-	}
+-
+-	// reading the global can throw when storage access is denied, so it is never touched outside this guard
+-	private storage(): Storage | undefined {
+-		try {
+-			if (typeof localStorage === 'undefined' || !localStorage) {
+-				return this.reportUnavailable();
+-			}
+-			this.persistent.set(true);
+-			return localStorage;
+-		} catch (error) {
+-			return this.reportUnavailable(error);
+-		}
+-	}
+-
+-	private reportUnavailable(...details: Array<unknown>): undefined {
+-		if (this.persistent()) {
+-			this.persistent.set(false);
+-			log.warn('localStorage is not available, saving and loading is disabled', ...details);
+-		}
+-		return undefined;
+-	}
+-
+-	private get<T>(key: string): T | undefined {
+-		const storage = this.storage();
+-		if (!storage) {
+-			return undefined;
+-		}
+-		const fullKey = `${this.prefix}${key}`;
+-		try {
+-			const s = storage.getItem(fullKey);
+-			if (!s) {
+-				return undefined;
+-			}
+-			return JSON.parse(s) as T;
+-		} catch (error) {
+-			// Remove corrupted entry to prevent repeated parse errors
+-			try {
+-				storage.removeItem(fullKey);
+-			} catch (removalError) {
+-				log.warn('Failed to remove corrupted localStorage item:', fullKey, removalError);
+-			}
+-			log.warn('Failed to parse localStorage item:', fullKey, error);
+-			return undefined;
+-		}
+-	}
+-
+-	private set<T>(key: string, data?: T): void {
+-		const storage = this.storage();
+-		if (!storage) {
+-			return;
+-		}
+-		const fullKey = `${this.prefix}${key}`;
+-		try {
+-			if (data === undefined) {
+-				storage.removeItem(fullKey);
+-			} else {
+-				storage.setItem(fullKey, JSON.stringify(data));
+-			}
+-		} catch (error) {
+-			// Distinguish between quota errors and other errors
+-			if (error instanceof Error && (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
+-				log.warn('localStorage quota exceeded:', fullKey);
+-			} else {
+-				log.warn('Failed to write localStorage item:', fullKey, error);
+-			}
+-		}
+-	}
+-
+-	private updateData(): void {
+-		this.migrateOldEntry('state');
+-		this.migrateOldEntry('settings');
+-	}
+-
+-	private migrateOldEntry(key: string): void {
+-		const storage = this.storage();
+-		if (!storage) {
+-			return;
+-		}
+-		try {
+-			const old = storage.getItem(key);
+-			if (old) {
+-				if (storage.getItem(`${this.prefix}${key}`) === null) {
+-					try {
+-						this.set<unknown>(key, JSON.parse(old));
+-					} catch (parseError) {
+-						log.warn(`Failed to parse old ${key} data, removing corrupted entry:`, parseError);
+-					}
+-				}
+-				storage.removeItem(key);
+-			}
+-		} catch (error) {
+-			log.warn(`Failed to migrate old ${key} data:`, error);
+-		}
++	private writeGroup<T>(key: string, id: string, value?: T): void {
++		const group = this.readGroup<T>(key);
++		if (value === undefined) group.delete(id);
++		else group.set(id, value);
++		this.write(key, group.size ? Object.fromEntries(group) : undefined);
+ 	}
+ }
+--- a/src/app/style/_variables.scss
++++ b/src/app/style/_variables.scss
+@@ -1,4 +1,4 @@
+-$text-font: 'Kulim Park', 'Tahoma', sans-serif;
++$text-font: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+ $logo-color: red;
+ 
+ // Font-Size
+--- a/src/assets/i18n/zh.json
++++ b/src/assets/i18n/zh.json
+@@ -17,7 +17,7 @@
+ 	"RESTART_LONG": "开始新游戏",
+ 	"PAUSE_LONG": "继续/暂停游戏",
+ 	"MSG_CONTINUE_PAUSE": "继续游戏…",
+-	"MSG_CONTINUE_SAVE": "继续保存的游戏…",
++	"MSG_CONTINUE_SAVE": "继续上次游戏",
+ 	"MSG_START": "开始游戏",
+ 	"MSG_BEST": "恭喜，新的最佳时间！",
+ 	"MSG_GOOD": "做得好！",
+@@ -156,7 +156,7 @@
+ 	"TILES_JOKERS_RANK": "数字限制百搭牌",
+ 	"TILES_EXTRA": "额外牌",
+ 	"TILES_DARK": "暗牌",
+-	"TILES_3D": "3D",
++	"TILES_3D": "立体牌面",
+ 	"TILES_SHADOWS": "阴影",
+ 	"THEME": "主题",
+ 	"UI": "用户界面",
+@@ -249,7 +249,7 @@
+ 	"CAT_SYMBOLS": "符号",
+ 	"CAT_CUSTOM": "自定义",
+ 	"CAT_CLASSIC": "经典",
+-	"CAT_KYODAI": "Kyodai",
++	"CAT_KYODAI": "导入版型",
+ 	"CAT_UNCATEGORIZED": "未分类",
+ 	"CATEGORIES": "类别",
+ 	"SHOW_ALL": "显示全部",
+@@ -346,5 +346,7 @@
+ 	"DAILY_BEST_SCORES": "最佳分数",
+ 	"DAILY_BEST_SCORES_EMPTY": "玩一局挑战来创造你的第一个分数。",
+ 	"DAILY_NEW_BEST": "新纪录",
+-	"DAILY_NOT_COMPLETED_PAST": "未完成"
++	"DAILY_NOT_COMPLETED_PAST": "未完成",
++	"ANNOUNCE_MATCHED_ONE": "已消除一对牌",
++	"ANNOUNCE_HINT_PAIRS_ONE": "可消除一对牌"
+ }
+--- a/src/index.html
++++ b/src/index.html
+@@ -1,107 +1,19 @@
+ <!doctype html>
+-<html lang="en">
++<html lang="zh-CN">
+ <head>
+-	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+ 	<meta charset="utf-8">
+-	<base href="/"/>
++	<base href="/games/mah/">
+ 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+-	<link rel="apple-touch-icon" sizes="180x180" href="assets/app/apple-touch-icon.png">
+ 	<link rel="icon" type="image/png" sizes="32x32" href="assets/app/favicon-32x32.png">
+-	<link rel="icon" type="image/png" sizes="16x16" href="assets/app/favicon-16x16.png">
+-	<link rel="manifest" href="assets/app/manifest.json">
+-	<link rel="mask-icon" href="assets/app/safari-pinned-tab.svg" color="#d55b5b">
+-	<link rel="shortcut icon" href="assets/app/favicon.ico">
+-	<meta name="msapplication-TileColor" content="#00aba9">
+-	<meta name="msapplication-config" content="assets/app/browserconfig.xml">
+ 	<meta name="theme-color" content="#2b424f">
+-	<title>{{APP_NAME}}</title>
+-	<link rel="canonical" href="{{APP_URL}}">
+-	<meta name="apple-mobile-web-app-title" content="{{APP_NAME}}">
+-	<meta name="application-name" content="{{APP_NAME}}">
++	<title>{{APP_NAME}} · CozyWeb 游戏大厅</title>
+ 	<meta name="description" content="{{APP_DESC}}">
+-	<meta property="og:title" content="{{APP_TITLE}}">
+-	<meta property="og:description" content="{{APP_DESC}}">
+-	<meta property="og:url" content="{{APP_URL}}"/>
+-	<script type="application/ld+json">{"name":"{{APP_TITLE}}","@type":"Product","description":"{{APP_DESC}}","category":"{{APP_CAT}}","@context":"http:\/\/schema.org\/"}</script>
+-	<style>
+-		html,body { background: #2b424f; width: 100svw; height: 100svh; margin: 0; padding: 0; overflow: hidden;}
+-		.splash { height: 100%; display: flex; justify-content: center; align-items: center;}
+-		.loading {
+-			text-align: center; color: white; padding-top: 20px; text-transform: uppercase;
+-			font-family: 'Kulim Park', monospace;font-variant-numeric: slashed-zero tabular-nums;
+-		}
+-		.loader, .loader:before, .loader:after {border-radius: 50%;}
+-		.loader {
+-			color: #ffffff;
+-			text-indent: -99999em;
+-			margin: 55px auto 0;
+-			position: relative;
+-			width: 10em;
+-			height: 10em;
+-			box-shadow: inset 0 0 0 1em;
+-			-webkit-transform: translateZ(0);
+-			-ms-transform: translateZ(0);
+-			transform: translateZ(0);
+-		}
+-		.loader:before, .loader:after {position: absolute;content: '';}
+-		.loader:before {
+-			width: 5.2em;
+-			height: 10.2em;
+-			background: #2b424f;
+-			border-radius: 10.2em 0 0 10.2em;
+-			top: -0.1em;
+-			left: -0.1em;
+-			-webkit-transform-origin: 5.1em 5.1em;
+-			transform-origin: 5.1em 5.1em;
+-			-webkit-animation: load2 2s infinite ease 1.5s;
+-			animation: load2 2s infinite ease 1.5s;
+-		}
+-		.loader:after {
+-			width: 5.2em;
+-			height: 10.2em;
+-			background: #2b424f;
+-			border-radius: 0 10.2em 10.2em 0;
+-			top: -0.1em;
+-			left: 4.9em;
+-			-webkit-transform-origin: 0.1em 5.1em;
+-			transform-origin: 0.1em 5.1em;
+-			-webkit-animation: load2 2s infinite ease;
+-			animation: load2 2s infinite ease;
+-		}
+-		@-webkit-keyframes load2 {
+-			0% {
+-				-webkit-transform: rotate(0deg);
+-				transform: rotate(0deg);
+-			}
+-			100% {
+-				-webkit-transform: rotate(360deg);
+-				transform: rotate(360deg);
+-			}
+-		}
+-		@keyframes load2 {
+-			0% {
+-				-webkit-transform: rotate(0deg);
+-				transform: rotate(0deg);
+-			}
+-			100% {
+-				-webkit-transform: rotate(360deg);
+-				transform: rotate(360deg);
+-			}
+-		}
+-		.page-title {
+-			position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+-		}
+-	</style>
+ </head>
+ <body>
+-<h1 class="page-title">{{APP_NAME}} - {{APP_DESC}}</h1>
+-<app-root>
+-	<div class="splash">
+-		<div class="loading">
+-			LOAD "{{APP_NAME}}",8,1<br/>LOADING…<br/>
+-			<div class="loader"></div>
+-		</div>
+-	</div>
+-</app-root>
++	<h1 class="sr-only">{{APP_NAME}}</h1>
++	<app-root>
++		<p id="mah-load-status" role="status">正在读取游戏存档…</p>
++	</app-root>
++	<script src="/game-saves.js"></script>
+ </body>
+ </html>
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -13,31 +13,66 @@
+ import { SvgdefService } from './app/service/svgdef.service';
+ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+ import { log } from './app/model/log';
++import { COZY_MAH_SAVE, type CozyMahSave } from './app/service/localstorage.service';
+ 
+-if (environment.production) {
+-	enableProdMode();
++declare global {
++	interface Window {
++		CozyGameSaves?: { open(game: string): Promise<CozyMahSave> };
++	}
+ }
+ 
+-bootstrapApplication(AppComponent, {
+-	providers: [
+-		provideZonelessChangeDetection(),
+-		importProvidersFrom(
+-			BrowserModule,
+-			CommonModule,
+-			...environment.modules
+-		),
+-		provideTranslateService({
+-			loader: provideTranslateHttpLoader({ prefix: './assets/i18n/', suffix: '.json' }),
+-			fallbackLang: 'en'
+-		}),
+-		AppService,
+-		provideAppInitializer(async () => {
+-			await inject(AppService).preloadLang();
+-		}),
+-		LayoutService,
+-		DeferLoadService,
+-		SvgdefService,
+-		provideHttpClient(withInterceptorsFromDi())
+-	]
+-})
+-	.catch(error => log.error(error));
++async function start(): Promise<void> {
++	const status = document.querySelector<HTMLElement>('#mah-load-status')!;
++	if (!window.CozyGameSaves) {
++		status.textContent = '暂时无法读取游戏存档，请刷新后重试。';
++		return;
++	}
++
++	let store: CozyMahSave;
++	try {
++		store = await window.CozyGameSaves.open('mah');
++	} catch {
++		// The platform supplies a Chinese sign-in or retry control.
++		status.hidden = true;
++		return;
++	}
++
++	await run(store);
++}
++
++async function run(store: CozyMahSave): Promise<void> {
++
++	if (environment.production) {
++		enableProdMode();
++	}
++
++	await bootstrapApplication(AppComponent, {
++		providers: [
++			{ provide: COZY_MAH_SAVE, useValue: store },
++			provideZonelessChangeDetection(),
++			importProvidersFrom(
++				BrowserModule,
++				CommonModule,
++				...environment.modules
++			),
++			provideTranslateService({
++				loader: provideTranslateHttpLoader({ prefix: './assets/i18n/', suffix: '.json' }),
++				fallbackLang: 'en'
++			}),
++			AppService,
++			provideAppInitializer(async () => {
++				await inject(AppService).preloadLang();
++			}),
++			LayoutService,
++			DeferLoadService,
++			SvgdefService,
++			provideHttpClient(withInterceptorsFromDi())
++		]
++	});
++}
++
++start().catch(error => {
++	log.error(error);
++	const status = document.querySelector<HTMLElement>('#mah-load-status');
++	if (status) status.textContent = '游戏未能启动，请刷新后重试。';
++});
+--- a/src/styles.scss
++++ b/src/styles.scss
+@@ -363,7 +363,16 @@
+ 	}
+ }
+ 
++html, body {
++	margin: 0;
++	height: 100%;
++	overflow: hidden;
++}
++
+ body {
++	--cozy-controls-height: max(56px, calc(50px + env(safe-area-inset-bottom, 0px)));
++	display: grid;
++	grid-template-rows: minmax(0, 1fr) var(--cozy-controls-height);
+ 	font-family: variables.$text-font;
+ 	background-color: var(--main-bg-color);
+ 	font-size: variables.$base-font-size;
+@@ -395,7 +404,7 @@
+ }
+ 
+ .overlay {
+-	height: 100svh;
++	height: calc(100svh - var(--cozy-controls-height));
+ 	width: 100svw;
+ 	position: fixed;
+ 	top: 0;
+@@ -724,8 +733,8 @@
+ 			max-height: calc(80svh - var(--safe-area-top) - var(--safe-area-bottom));
+ 
+ 			@include mixins.respond-to-height(medium-down) {
+-				min-height: calc(100svh - var(--safe-area-top) - var(--safe-area-bottom));
+-				max-height: calc(100svh - var(--safe-area-top) - var(--safe-area-bottom));
++				min-height: calc(calc(100svh - var(--cozy-controls-height)) - var(--safe-area-top) - var(--safe-area-bottom));
++				max-height: calc(calc(100svh - var(--cozy-controls-height)) - var(--safe-area-top) - var(--safe-area-bottom));
+ 			}
+ 
+ 			@include mixins.respond-to(medium-down) {
+@@ -767,7 +776,7 @@
+ 	&.overlay-size-auto {
+ 		.overlay-popup {
+ 			max-width: calc(100% - var(--safe-area-left) - var(--safe-area-right));
+-			max-height: calc(100svh - var(--safe-area-top) - var(--safe-area-bottom));
++			max-height: calc(calc(100svh - var(--cozy-controls-height)) - var(--safe-area-top) - var(--safe-area-bottom));
+ 		}
+ 	}
+ 
+@@ -875,3 +884,10 @@
+ 		}
+ 	}
+ }
++
++#mah-load-status {
++	margin: 0;
++	padding: 18vh 16px 0;
++	color: white;
++	text-align: center;
++}

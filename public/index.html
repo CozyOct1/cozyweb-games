@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101715">
+<title>CozyWeb 游戏厅</title>
+<style>
+:root {
+  color-scheme: dark;
+  font: 16px/1.6 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --surface: #101715;
+  --panel: #17211e;
+  --line: #34413b;
+  --text: #f5f1e8;
+  --muted: #b9c4be;
+  --accent: #efc787;
+  --gutter: clamp(32px, 5.6vw, 108px);
+  --pad-left: max(var(--gutter), env(safe-area-inset-left));
+  --pad-right: max(var(--gutter), env(safe-area-inset-right));
+  --tile: clamp(152px, 15.25vw, 236px);
+  --rail-gap: 14px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); }
+button, input { font: inherit; }
+button { cursor: pointer; color: inherit; touch-action: manipulation; }
+a { color: inherit; text-underline-offset: 3px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { width: 20px; height: 20px; flex: none; }
+[hidden] { display: none !important; }
+:is(button, a, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.skip {
+  position: fixed; top: 12px; left: 16px; z-index: 4;
+  transform: translateY(-160%); padding: 10px 16px; border-radius: 6px;
+  background: var(--accent); color: var(--surface);
+}
+.skip:focus { transform: none; }
+
+.frame { min-height: 100svh; display: flex; flex-direction: column; }
+.top {
+  min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 var(--pad-right) 0 var(--pad-left);
+  border-bottom: 1px solid #e9f1e21a; position: relative; z-index: 1;
+}
+.wordmark { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; line-height: 1; }
+.wordmark strong { font: 700 24px/1 "Avenir Next", "Segoe UI", sans-serif; letter-spacing: -.06em; }
+.mark {
+  width: 27px; height: 19px; display: grid; place-items: center; border-radius: 4px;
+  border: 1.5px solid var(--accent); color: var(--accent); position: relative;
+}
+.mark::before {
+  content: ""; position: absolute; top: 4px; left: 4px; width: 8px; height: 8px; background: currentColor;
+  clip-path: polygon(37.5% 0,62.5% 0,62.5% 37.5%,100% 37.5%,100% 62.5%,62.5% 62.5%,62.5% 100%,37.5% 100%,37.5% 62.5%,0 62.5%,0 37.5%,37.5% 37.5%);
+}
+.mark::after { content: ""; position: absolute; right: 5px; top: 5px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; box-shadow: -2px 4px currentColor; }
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.top-button {
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  background: transparent; border: 0; border-radius: 6px; color: var(--muted);
+}
+.top-button:hover { background: var(--panel); color: var(--text); }
+.top-button.account { color: var(--accent); }
+
+main { flex: 1; min-width: 0; }
+.hero {
+  min-height: clamp(410px, 56vh, 650px); position: relative; isolation: isolate;
+  display: grid; align-items: center; padding: 32px var(--pad-right) 42px var(--pad-left);
+}
+.hero:has(.backdrop img[hidden]) { min-height: 310px; }
+.hero:has(.backdrop img[hidden]) h1 { font-size: clamp(32px, 4vw, 52px); }
+.backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.backdrop img { position: absolute; right: 0; inset-block: 0; width: 73%; height: 100%; object-fit: cover; object-position: center 51%; }
+.backdrop::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--surface) 0 27%, #101715e0 37%, #10171570 55%, #10171510 74%),
+    linear-gradient(0deg, var(--surface) 0%, #10171512 42%, transparent 70%);
+}
+.description { width: min(100%, 500px); padding: 0; min-width: 0; }
+.description h1 {
+  font-size: clamp(44px, 5.2vw, 78px); line-height: 1.13; font-weight: 720;
+  letter-spacing: -.04em; margin: 0; text-wrap: balance; overflow-wrap: anywhere;
+}
+.metadata { display: flex; align-items: center; margin-top: 12px; min-height: 24px; }
+.save-status { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: var(--accent); font-size: 15px; }
+.save-status .icon { width: 18px; height: 18px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 24px; }
+
+.control {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 46px; padding: 0 18px; border: 1px solid transparent; border-radius: 6px;
+  font-size: 15px; font-weight: 700;
+}
+.primary { background: #f4e5c9; color: #212721; }
+.primary:hover { background: #fff1d5; }
+.secondary { background: transparent; color: var(--text); border-color: var(--line); }
+.secondary:hover { background: var(--panel); border-color: #6a7971; }
+.icon-control { padding: 0; width: 46px; height: 46px; }
+.hero-actions .primary { width: 78px; height: 56px; }
+.hero-actions .primary .icon { width: 23px; height: 23px; }
+[data-hint] { position: relative; }
+[data-hint]::after {
+  content: attr(data-hint); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 2;
+  transform: translateX(-50%); padding: 3px 8px; white-space: nowrap;
+  color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 5px;
+  font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none;
+}
+[data-hint]:focus-visible::after { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { [data-hint]:hover::after { opacity: 1; } }
+
+.shelf { position: relative; min-width: 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.shelf-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--pad-right) 8px var(--pad-left); }
+.crumb {
+  display: inline-flex; align-items: center; gap: 9px; min-width: 44px; min-height: 44px; padding: 0 4px 0 0;
+  background: transparent; border: 0; color: var(--text); font-size: 17px; font-weight: 700;
+}
+.crumb:hover { color: var(--accent); }
+.direction { display: inline-block; width: 8px; height: 8px; border-block-start: 1.6px solid currentColor; border-inline-end: 1.6px solid currentColor; transform: rotate(45deg); }
+.direction.left { transform: rotate(-135deg); }
+.shelf-actions { display: flex; align-items: center; gap: 8px; }
+.arrow-button {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--line); background: transparent; color: var(--text);
+}
+.arrow-button:hover { background: var(--panel); border-color: #6a7971; }
+.arrow-button:disabled { opacity: .55; cursor: default; }
+.arrow-button .direction { margin-right: 3px; }
+.arrow-button .direction.left { margin-right: 0; margin-left: 3px; }
+.rail { position: relative; overflow-x: auto; scrollbar-width: none; overscroll-behavior-inline: contain; padding: 5px 0 10px; }
+.rail::-webkit-scrollbar { display: none; }
+#track { display: flex; gap: var(--rail-gap); width: max-content; min-width: 100%; }
+#track:not(:empty)::before, #track:not(:empty)::after {
+  content: ""; flex: 0 0 max(0px, calc((100vw - var(--tile)) / 2 - var(--rail-gap)));
+}
+.card {
+  flex: 0 0 var(--tile); width: var(--tile); min-width: 0; padding: 0; position: relative;
+  text-align: left; background: transparent; border: 0; border-radius: 7px; color: var(--muted);
+}
+.cover {
+  display: block; border: 1px solid var(--line); border-radius: 7px; position: relative; overflow: hidden; background: var(--panel);
+}
+.cover img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1.77; object-fit: cover; object-position: 50% 48%;
+  opacity: .81; transition: opacity 140ms ease-out;
+}
+.card[aria-pressed="true"] .cover { box-shadow: 0 0 0 2px var(--accent); border-color: var(--surface); }
+.card:is(:hover, [aria-pressed="true"]) { color: var(--text); }
+.card:is(:hover, [aria-pressed="true"]) img { opacity: 1; }
+.card:focus-visible { outline-offset: 4px; }
+.card:focus-visible[aria-pressed="true"] { outline-color: #f5e8d1; }
+.caption { display: block; padding: 7px 2px 3px; font-size: 14px; font-weight: 600; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.empty { padding: 8px var(--gutter); margin: 0; color: var(--muted); }
+
+.directory {
+  max-width: 1192px; margin: 0 auto;
+  padding: clamp(24px, 4.5vw, 64px) var(--pad-right) max(24px, env(safe-area-inset-bottom)) var(--pad-left);
+}
+.directory-header { display: flex; align-items: center; gap: 12px; margin-bottom: 19px; }
+.directory-header h1 {
+  min-width: 0; margin: 0 auto 0 0; font-size: clamp(24px, 3vw, 40px);
+  line-height: 1.28; letter-spacing: -.035em; text-wrap: balance;
+}
+.directory-filter {
+  position: relative; display: flex; align-items: center; flex: none;
+  color: var(--muted);
+}
+.directory-filter .icon { width: 16px; height: 16px; position: absolute; left: 12px; pointer-events: none; }
+.directory-filter::after {
+  content: ""; position: absolute; right: 13px; top: 50%; width: 7px; height: 7px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: translateY(-70%) rotate(45deg); pointer-events: none;
+}
+.directory-filter select {
+  appearance: none; min-height: 44px; padding: 0 32px 0 35px; font: inherit; font-size: 14px; line-height: 1.2;
+  color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+.directory-filter select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.directory-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.directory-list li { border-bottom: 1px solid var(--line); }
+.directory-row {
+  display: grid; grid-template-columns: clamp(62px, 10vw, 96px) minmax(0, 1fr) auto 14px;
+  align-items: center; text-align: left; gap: clamp(8px, 2vw, 17px);
+  padding: 10px 10px 10px 4px; width: 100%; min-height: 68px;
+  background: transparent; border: 0; border-radius: 4px;
+}
+.directory-row:hover { background: var(--panel); }
+.directory-row[aria-current="true"] { color: var(--accent); }
+.directory-row:focus-visible { outline-offset: -2px; }
+.directory-art {
+  display: block; width: 100%; height: auto; aspect-ratio: 1.68; object-fit: cover; object-position: center;
+  border-radius: 5px; background: var(--panel);
+}
+.directory-name { display: block; font-size: clamp(15px, 2vw, 18px); font-weight: 700; line-height: 1.36; overflow-wrap: anywhere; }
+.directory-genre { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+.directory-save { grid-column: 3; display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-size: 12px; white-space: nowrap; }
+.directory-save .icon { width: 17px; height: 17px; }
+.directory-row > .direction { grid-column: 4; color: var(--muted); justify-self: end; margin-right: 3px; }
+.directory-empty { display: flex; align-items: center; justify-content: space-between; color: var(--muted); padding: 14px 4px; }
+@media (max-width: 420px) {
+  .directory-header { gap: 7px; }
+  .directory-header .top-button { margin-left: -8px; }
+  .directory-filter select { font-size: 13px; }
+  .directory-row { padding-block: 9px; }
+}
+
+.account-form label { display: block; font-size: 14px; font-weight: 650; }
+.account-form label:not(:first-child) { margin-top: 14px; }
+#account-status { color: #ffcc9f; margin: 13px 0; }
+#account-status:empty { display: none; }
+.account-actions { margin-top: 18px; }
+.account-actions .control { width: auto; min-width: 84px; min-height: 44px; padding: 0 15px; }
+.account-actions .icon-control { min-width: 44px; padding: 0; }
+.account-actions .control:disabled { opacity: .6; cursor: wait; }
+.account-link { display: inline-block; margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+.account-name { font-size: 18px; overflow-wrap: anywhere; }
+
+
+dialog {
+  width: min(510px, calc(100vw - 32px)); max-height: calc(100svh - 32px); overscroll-behavior: contain;
+  padding: 20px 24px 24px; background: var(--panel); color: var(--text); border: 1px solid #56635d; border-radius: 12px;
+}
+dialog::backdrop { background: #080e0bd6; }
+dialog h2 { margin: 0; font-size: 24px; line-height: 1.3; }
+.dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+dialog p { color: var(--muted); margin: 10px 0 16px; }
+dialog input { display: block; width: 100%; min-height: 46px; padding: 7px 11px; color: var(--text); background: var(--surface); border: 1px solid #68776e; border-radius: 6px; margin: 7px 0 10px; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dialog-heading form, .dialog-actions form { margin: 0; }
+#sites { width: min(380px, calc(100vw - 32px)); }
+.site-links { display: grid; gap: 7px; }
+.site-links a {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  min-height: 50px; padding: 10px 13px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 7px; text-decoration: none;
+}
+.site-links a:hover { border-color: var(--accent); }
+.site-links .icon { width: 17px; height: 17px; color: var(--muted); }
+
+
+@media (max-width: 820px) {
+  :root { --gutter: 28px; --rail-gap: 12px; }
+  .description { width: min(100%, 420px); }
+  .description h1 { font-size: clamp(39px, 6.8vw, 59px); }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  :root { --gutter: 18px; --tile: clamp(132px, 42vw, 168px); }
+  .top { min-height: 60px; }
+  .wordmark { gap: 7px; }
+  .wordmark strong { font-size: 21px; }
+  .top-actions { gap: 3px; }
+  .hero { min-height: 0; padding: clamp(166px, min(60vw, 31svh), 268px) var(--pad-right) 26px var(--pad-left); }
+  .hero:has(.backdrop img[hidden]) { min-height: 220px; padding-top: 42px; }
+  .backdrop img { width: 100%; height: min(100%, 390px); object-position: center 43%; }
+  .backdrop::after { background: linear-gradient(0deg, var(--surface) 4%, #101715ef 28%, #10171550 61%, transparent 87%), linear-gradient(90deg, #1017154d, transparent 75%); }
+  .description { width: min(100%, 430px); }
+  .description h1 { font-size: clamp(38px, 10vw, 50px); }
+  .metadata { margin-top: 8px; }
+  .save-status { font-size: 14px; }
+  .hero-actions { margin-top: 16px; }
+  .hero-actions .primary { width: 66px; height: 48px; }
+  .shelf-header { padding-bottom: 4px; }
+  .rail { padding-bottom: 5px; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  :root { --gutter: clamp(18px, 4vw, 36px); --tile: 125px; --rail-gap: 9px; }
+  .top { min-height: 48px; }
+  .hero { padding-block: 14px 9px; min-height: 182px; }
+  .description h1 { font-size: clamp(32px, 5.1vw, 50px); }
+  .metadata { margin-top: 5px; }
+  .hero-actions { margin-top: 12px; }
+  .hero-actions .primary { width: 64px; height: 46px; }
+  .shelf-header { padding-bottom: 0; }
+  .crumb { font-size: 16px; }
+  .cover img { aspect-ratio: 2.35; }
+}
+@media (prefers-reduced-motion: reduce) { .cover img { transition: none; } }
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15 15 4.5 4.5"/></g></symbol>
+  <symbol id="icon-sites" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.75"/><ellipse cx="12" cy="12" rx="3.9" ry="8.75"/><path d="M3.6 9h16.8M3.6 15h16.8"/></g></symbol>
+  <symbol id="icon-profile" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.25" r="2.5"/><path d="M6.7 17c.7-2 2.6-3.15 5.3-3.15s4.6 1.15 5.3 3.15"/></g></symbol>
+  <symbol id="icon-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 4.8a1 1 0 0 0-1.5.86v12.68a1 1 0 0 0 1.5.86l10.58-6.34a1 1 0 0 0 0-1.72z"/></symbol>
+  <symbol id="icon-restart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 10a7.6 7.6 0 1 1 .63 7"/><path d="M4.8 5.5V10h4.5"/></g></symbol>
+  <symbol id="icon-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="icon-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.55"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></g></symbol>
+  <symbol id="icon-next" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-back" viewBox="0 0 24 24"><path d="M19 12H6m5-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-save" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6.7 17.5H6a3.8 3.8 0 0 1-.3-7.6 5.8 5.8 0 0 1 10.9-.8 4.2 4.2 0 0 1 1.1 8.2"/><path d="m9 15 2.25 2.25L15.5 13"/></g></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
+  <symbol id="icon-fullscreen" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<a class="skip" id="skip" href="#shelf">跳到游戏列表</a>
+<div class="frame">
+  <header class="top">
+    <div class="wordmark"><span class="mark" aria-hidden="true"></span><strong translate="no">CozyWeb</strong></div>
+    <div class="top-actions">
+      <button class="top-button" id="sites-button" type="button" aria-label="站点导航" title="站点导航" aria-haspopup="dialog" aria-controls="sites"><svg class="icon" aria-hidden="true"><use href="#icon-sites"/></svg></button>
+      <button class="top-button" id="search-button" type="button" aria-label="搜索游戏" title="搜索游戏"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg></button>
+      <button class="top-button account" id="settings-button" type="button" aria-label="账号与设置" title="账号与设置"><svg class="icon" aria-hidden="true"><use href="#icon-profile"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <div id="carousel-view">
+      <section class="hero" aria-labelledby="selected-title">
+        <div class="backdrop" aria-hidden="true"><img id="backdrop-image" src="/art/2048.webp" width="508" height="508" alt="" fetchpriority="high"></div>
+        <div class="description">
+          <div aria-live="polite" aria-atomic="true">
+            <h1 id="selected-title">2048</h1>
+            <p class="sr-only" id="selected-kind">解谜</p>
+            <div class="metadata" id="metadata" hidden>
+              <p class="save-status" id="save-status">
+                <svg class="icon" aria-hidden="true"><use href="#icon-save"/></svg>
+                <span id="save-level"></span>
+              </p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="control primary icon-control" type="button" id="play" aria-label="开始游戏" data-hint="开始游戏"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <section class="shelf" id="shelf" aria-labelledby="shelf-title" tabindex="-1">
+        <h2 class="sr-only" id="shelf-title">游戏列表</h2>
+        <div class="shelf-header">
+          <button class="crumb" id="crumb" type="button" aria-label="查看全部游戏">
+            <svg class="icon" aria-hidden="true"><use id="crumb-icon" href="#icon-grid"/></svg><span id="crumb-label">全部游戏</span>
+          </button>
+          <div class="shelf-actions">
+            <button class="arrow-button" id="prev-game" type="button" aria-label="上一个选项"><span class="direction left" aria-hidden="true"></span></button>
+            <button class="arrow-button" id="next-game" type="button" aria-label="下一个选项"><span class="direction" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <div class="rail" id="rail">
+          <div id="track"></div>
+          <div class="empty" id="empty" hidden><button class="control secondary icon-control" id="reset-results" type="button" aria-label="清除搜索" title="清除搜索"><svg class="icon" aria-hidden="true"><use href="#icon-restart"/></svg></button></div>
+        </div>
+      </section>
+    </div>
+    <section class="directory" id="directory" aria-labelledby="directory-title" hidden>
+      <div class="directory-header">
+        <button class="top-button" id="directory-back" type="button" aria-label="返回大厅" title="返回大厅"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
+        <h1 id="directory-title" tabindex="-1">全部游戏</h1>
+        <div class="directory-filter">
+          <svg class="icon" aria-hidden="true"><use href="#icon-filter"/></svg>
+          <select id="directory-filter" aria-label="按游戏类型筛选"><option value="">全部类型</option></select>
+        </div>
+      </div>
+      <p class="sr-only" id="directory-count" role="status"></p>
+      <ul class="directory-list" id="directory-list" aria-label="游戏列表" tabindex="-1"></ul>
+      <div class="directory-empty" id="directory-empty" hidden>
+        <span>没有结果</span>
+        <button class="control secondary icon-control" id="directory-reset" type="button" aria-label="重置筛选" title="重置筛选"><svg class="icon" aria-hidden="true"><use href="#icon-restart"/></svg></button>
+      </div>
+    </section>
+  </main>
+</div>
+<template id="directory-row">
+  <li>
+    <button class="directory-row" type="button">
+      <img class="directory-art" width="508" height="508" alt="">
+      <span><span class="directory-name"></span><span class="directory-genre"></span></span>
+      <span class="directory-save"><svg class="icon" aria-hidden="true"><use href="#icon-save"/></svg><span></span></span>
+      <span class="direction" aria-hidden="true"></span>
+    </button>
+  </li>
+</template>
+<dialog id="sites" aria-labelledby="sites-title">
+  <div class="dialog-heading">
+    <h2 id="sites-title">站点导航</h2>
+    <form method="dialog"><button class="top-button" type="submit" aria-label="关闭站点导航" title="关闭站点导航"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></form>
+  </div>
+  <nav class="site-links" aria-label="CozyWeb 站点">
+    <a href="https://cozyweb.cloud/">CozyWeb 主站<svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></a>
+    <a href="https://tools.cozyweb.cloud/">工具箱<svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></a>
+  </nav>
+</dialog>
+<dialog id="search" aria-labelledby="search-title">
+  <div class="dialog-heading">
+    <h2 id="search-title">搜索</h2>
+    <form method="dialog"><button class="top-button" aria-label="关闭搜索" title="关闭搜索"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></form>
+  </div>
+  <form id="search-form">
+    <label class="sr-only" for="query">游戏名称或类型</label><input type="search" id="query" name="query" autocomplete="off" placeholder="名称或类型…">
+    <p id="search-count" role="status"></p>
+    <div class="dialog-actions">
+      <button class="control primary icon-control" aria-label="显示结果" title="显示结果"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg></button>
+      <button type="button" class="control secondary icon-control" id="clear-search" aria-label="清除搜索" title="清除搜索"><svg class="icon" aria-hidden="true"><use href="#icon-restart"/></svg></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="dialog-heading">
+    <h2 id="settings-title">大厅账号</h2>
+    <form method="dialog"><button class="top-button" aria-label="关闭账号设置" title="关闭账号设置"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></form>
+  </div>
+  <form class="account-form" id="account-form" method="post" action="/api/login">
+    <label for="username">用户名</label>
+    <input id="username" name="username" autocomplete="username" required maxlength="24" autocapitalize="none" spellcheck="false">
+    <label for="password">密码</label>
+    <input id="password" name="password" type="password" required maxlength="128" autocomplete="current-password">
+    <div class="dialog-actions account-actions">
+      <button class="control primary" id="account-submit">登录</button>
+      <button class="control secondary icon-control" id="fullscreen" type="button" aria-label="切换全屏" title="切换全屏"><svg class="icon" aria-hidden="true"><use href="#icon-fullscreen"/></svg></button>
+    </div>
+  </form>
+  <div id="account-signed-in" hidden>
+    <p class="account-name" id="account-name"></p>
+    <div class="dialog-actions account-actions">
+      <button class="control secondary" id="sign-out" type="button">退出登录</button>
+      <button class="control secondary icon-control" id="signed-in-fullscreen" type="button" aria-label="切换全屏" title="切换全屏"><svg class="icon" aria-hidden="true"><use href="#icon-fullscreen"/></svg></button>
+    </div>
+  </div>
+  <p id="account-status" role="status"></p>
+  <a class="account-link" href="/credits.html">游戏源码与授权</a>
+</dialog>
+<script src="/lobby.js" defer></script>
+</body>
+</html>

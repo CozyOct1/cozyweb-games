@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2048 · CozyWeb 游戏大厅</title>
+  <link rel="stylesheet" href="style/main.css">
+  <link rel="stylesheet" href="style/cozy.css">
+  <link rel="icon" href="favicon.ico">
+</head>
+<body>
+  <main class="container">
+    <div class="heading">
+      <h1 class="title">2048</h1>
+      <div class="scores-container" id="game-scores" hidden>
+        <div class="score-container">
+          <span class="score-label" id="score-label">分数</span>
+          <output class="score-value" aria-labelledby="score-label">0</output>
+        </div>
+        <div class="best-container">
+          <span class="score-label" id="best-label">最高分</span>
+          <output class="best-value" aria-labelledby="best-label">0</output>
+        </div>
+      </div>
+    </div>
+
+    <p id="game-load-status" role="status">正在读取游戏存档…</p>
+    <div id="game-main" hidden>
+      <div class="above-game">
+        <p class="game-intro">合并相同数字，拼出 <strong>2048</strong>。</p>
+        <button type="button" class="restart-button">新游戏</button>
+      </div>
+
+      <div class="game-container" tabindex="0" role="group" aria-label="2048 棋盘"
+           aria-describedby="game-explanation board-state">
+        <div class="game-message">
+          <p role="status"></p>
+          <div class="lower">
+            <button type="button" class="keep-playing-button">继续游戏</button>
+            <button type="button" class="retry-button">再玩一次</button>
+          </div>
+        </div>
+
+        <div class="grid-container" aria-hidden="true">
+          <div class="grid-row">
+            <div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div>
+          </div>
+          <div class="grid-row">
+            <div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div>
+          </div>
+          <div class="grid-row">
+            <div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div>
+          </div>
+          <div class="grid-row">
+            <div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div>
+          </div>
+        </div>
+        <div class="tile-container" aria-hidden="true"></div>
+      </div>
+
+      <div class="direction-controls" role="group" aria-label="移动方块">
+        <button type="button" data-direction="3" aria-label="向左移动">←</button>
+        <button type="button" data-direction="0" aria-label="向上移动">↑</button>
+        <button type="button" data-direction="2" aria-label="向下移动">↓</button>
+        <button type="button" data-direction="1" aria-label="向右移动">→</button>
+      </div>
+      <p class="game-explanation" id="game-explanation">滑动棋盘，或使用方向键移动方块。</p>
+      <p class="visually-hidden" id="board-state"></p>
+    </div>
+
+    <footer>原作 Gabriele Cirulli · <a href="LICENSE.txt">MIT 许可</a></footer>
+  </main>
+
+  <script src="/game-saves.js"></script>
+  <script src="js/keyboard_input_manager.js"></script>
+  <script src="js/html_actuator.js"></script>
+  <script src="js/grid.js"></script>
+  <script src="js/tile.js"></script>
+  <script src="js/cloud_storage_manager.js"></script>
+  <script src="js/game_manager.js"></script>
+  <script src="js/application.js"></script>
+</body>
+</html>
