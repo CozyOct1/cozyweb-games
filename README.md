@@ -1,12 +1,12 @@
 # CozyWeb 游戏厅
 
-CozyWeb 自托管网页游戏大厅。使用同一账号进入各款游戏，通过同源接口把战绩和进度同步到服务端 SQLite。
+自托管网页游戏大厅。用一个账号进入各款游戏，战绩和进度统一保存在服务端。
 
-[![打开游戏厅](https://img.shields.io/badge/CozyWeb-游戏厅-176B58)](https://games.cozyweb.cloud/)
+[访问站点](https://games.cozyweb.cloud/) · [游戏与存档](#使用说明)
 
-## 本地运行
+## 快速开始
 
-需要 Python 3.9+ 和 SQLite 3.35+。
+需要 Python 3.9+ 和 SQLite 3.35+。在仓库根目录运行以下命令。
 
 ```bash
 python3 -m venv .venv
@@ -15,9 +15,7 @@ python3 -m venv .venv
 .venv/bin/python serve.py
 ```
 
-大厅使用固定账号 `cozy`。设置密码后，原有会话失效，存档仍关联原账号。
-
-打开 [本地大厅](http://127.0.0.1:8074/)。本地数据默认写入 `data/cozyweb.sqlite3`。改用其他地址时，将 `COZY_ORIGIN` 设置为浏览器访问的完整来源。
+打开 [本地大厅](http://127.0.0.1:8074/)，用固定账号 `cozy` 和刚设置的密码登录。
 
 应用启动后，可另开终端检查大厅和存档数据库的健康状态。
 
@@ -25,7 +23,9 @@ python3 -m venv .venv
 curl -fsS http://127.0.0.1:8074/api/health
 ```
 
-## 游戏与同步内容
+## 使用说明
+
+重设密码会使原有会话失效，存档仍关联账号 `cozy`。各款游戏通过同源接口将下列数据同步至服务端 SQLite。
 
 | 游戏 | 同步内容 |
 |---|---|
@@ -37,19 +37,31 @@ curl -fsS http://127.0.0.1:8074/api/health
 | Cadenza 钢琴音游 | 曲目成绩与星级、成就和游戏设置 |
 | PokéRogue | 当前对局、解锁与图鉴进度、对局记录和游戏设置 |
 
-## 部署
+## 部署与维护
 
-生产域名由 Caddy 提供 HTTPS，应用经 Docker 私有网络接收代理请求。发包时包含 `app.py`、`serve.py`、`requirements.txt`、`public` 和 `deploy`。上传后执行 `sudo bash install-release.sh <归档路径> <YYYYMMDDTHHMMSSZ>`。
+本地数据默认写入 `data/cozyweb.sqlite3`。改用其他访问地址时，将 `COZY_ORIGIN` 设置为浏览器访问的完整来源。
+
+生产域名由 Caddy 提供 HTTPS，应用经 Docker 私有网络接收代理请求。在仓库根目录打包发布文件。
+
+```bash
+tar -czf cozyweb-games.tar.gz app.py serve.py requirements.txt public deploy
+```
+
+将归档和 [安装脚本](deploy/install-release.sh) 放到部署主机上的同一目录，再从该目录运行以下命令。
+
+```bash
+sudo bash install-release.sh cozyweb-games.tar.gz "$(date -u +%Y%m%dT%H%M%SZ)"
+```
 
 应用版本位于 `/opt/cozyweb-games/releases`，当前版本由 `current` 指向。账号和存档库位于 `/var/lib/cozyweb-games/cozyweb.sqlite3`。在线备份用 SQLite 的 backup API，以包含 WAL 中已经提交的事务。
 
-## 站点导航与监控
+### 站点导航与监控
 
 - 大厅的「站点导航」提供 CozyWeb 主站和工具箱入口。主站 Printer 主题的共享页头提供「游戏厅」回链。
 - Homepage 的「公共工具」组提供「CozyWeb 游戏厅」。服务配置位于服务器的 `/opt/homelab/data/homepage/services.yaml`。
 - Uptime Kuma 每 60 秒请求 `https://games.cozyweb.cloud/api/health`，以 HTTP 200 检查游戏厅及存档数据库的可用性。
 
-## 第三方游戏与许可
+## 上游与许可
 
 各款游戏的版本、授权和致谢随游戏文件提供，请沿用相应条款。HexGL 含明确标注 CC BY-NC 3.0 的文件，当前用于非商业发布。
 
