@@ -15,7 +15,7 @@ python3 -m venv .venv
 .venv/bin/python serve.py
 ```
 
-打开 [本地大厅](http://127.0.0.1:8074/)，用固定账号 `cozy` 和刚设置的密码登录。
+`set-password` 会提示输入 8 至 128 个字符的密码。打开 [本地大厅](http://127.0.0.1:8074/)，用固定账号 `cozy` 和刚设置的密码登录。
 
 应用启动后，可另开终端检查大厅和存档数据库的健康状态。
 
@@ -41,7 +41,7 @@ curl -fsS http://127.0.0.1:8074/api/health
 
 本地数据默认写入 `data/cozyweb.sqlite3`。改用其他访问地址时，将 `COZY_ORIGIN` 设置为浏览器访问的完整来源。
 
-生产域名由 Caddy 提供 HTTPS，应用经 Docker 私有网络接收代理请求。在仓库根目录打包发布文件。
+生产域名由 Caddy 提供 HTTPS，应用经 Docker 私有网络接收代理请求。随仓库提供的安装脚本依赖 CozyWeb 现有的 Linux、systemd 和 Caddy 容器布局，并会更新 systemd 服务和 Caddy 配置。在仓库根目录打包发布文件。
 
 ```bash
 tar -czf cozyweb-games.tar.gz app.py serve.py requirements.txt public deploy
@@ -53,7 +53,7 @@ tar -czf cozyweb-games.tar.gz app.py serve.py requirements.txt public deploy
 sudo bash install-release.sh cozyweb-games.tar.gz "$(date -u +%Y%m%dT%H%M%SZ)"
 ```
 
-应用版本位于 `/opt/cozyweb-games/releases`，当前版本由 `current` 指向。账号和存档库位于 `/var/lib/cozyweb-games/cozyweb.sqlite3`。在线备份用 SQLite 的 backup API，以包含 WAL 中已经提交的事务。
+应用版本位于 `/opt/cozyweb-games/releases`，当前版本由 `current` 指向。账号和存档库位于 `/var/lib/cozyweb-games/cozyweb.sqlite3`。首次部署后需为生产数据库中的账号设置密码，本地开发库中的账号不会随发布包转移。在线备份用 SQLite 的 backup API，以包含 WAL 中已经提交的事务。
 
 ### 站点导航与监控
 
