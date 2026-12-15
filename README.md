@@ -61,6 +61,16 @@ sudo bash install-release.sh cozyweb-games.tar.gz "$(date -u +%Y%m%dT%H%M%SZ)"
 - Homepage 的「公共工具」组提供「CozyWeb 游戏厅」。服务配置位于服务器的 `/opt/homelab/data/homepage/services.yaml`。
 - Uptime Kuma 每 60 秒请求 `https://games.cozyweb.cloud/api/health`，以 HTTP 200 检查游戏厅及存档数据库的可用性。
 
+## 项目结构
+
+| 路径 | 用途 |
+| --- | --- |
+| `app.py` | Flask 应用、登录会话、同源校验与存档 API |
+| `serve.py` | Waitress 启动入口，支持可信代理与尺寸限制 |
+| `public/` | 游戏大厅页面、7 款游戏、美术资源与存档同步脚本 |
+| `deploy/` | systemd 单元、Caddy 配置与发布安装脚本 |
+| `vendor/` | 麻将连消等第三方依赖 |
+
 ## 上游与许可
 
 各款游戏的版本、授权和致谢随游戏文件提供，请沿用相应条款。HexGL 含明确标注 CC BY-NC 3.0 的文件，当前用于非商业发布。
